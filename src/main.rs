@@ -83,12 +83,11 @@ async fn main() -> miette::Result<()> {
 	if let Some(Dev::Dev(DevCommand::ClaudeAccount(command))) = cli.dev {
 		return claude_account(command).await.map_err(|e| miette::miette!("{e:?}"));
 	}
-	v_utils::clientside!();
-
 	if let Some(audio) = cli.transcribe {
 		println!("{}", ask_llm::transcribe(audio).await.unwrap());
 		return Ok(());
 	}
+	v_utils::clientside!();
 
 	let config = AppConfig::try_build(cli.settings).expect("Failed to build config");
 
