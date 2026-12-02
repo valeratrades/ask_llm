@@ -49,6 +49,7 @@ reqwest = { version = "0.13.2", default-features = false, features = [
     "charset",
     "http2",
     "json",
+    "multipart",
     "rustls-no-provider",
     "system-proxy",
 ] }

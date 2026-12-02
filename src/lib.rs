@@ -172,7 +172,7 @@ impl Client {
 pub mod config;
 pub mod segment;
 mod shortcuts;
-mod transcribe;
+pub mod transcribe;
 pub mod tts;
 pub mod video;
 mod watch;

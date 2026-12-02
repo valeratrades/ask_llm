@@ -191,6 +191,12 @@ Anthropic backend rewritten against the current API — the previous request sha
 - **Changed**: a usage log that cannot be written, or has no home, is an error event, not a panic. Long-prompt rates are priced.
 - (dep `genai`) `serde_json/preserve_order` and `tokio/test-util` are on in whatever depends on this.
 
+## Unreleased
+
+- **Breaking**: `transcribe(audio, model, &config)`: `transcribe::Model::Whisper` is what `transcribe(audio)` was; `transcribe::Model::Gpt4oTranscribe` is OpenAI's, its failures the same `Failure`s a `Client` call's are (`Quota`, `Auth`, `Transport`, …). Hearing nothing is an error on both.
+- **New**: `transcribe::Model::ready`: whether a transcriber would answer now, by a real call on half a second of silence for OpenAI.
+- **New**: CLI `--transcriber <whisper|gpt-4o-transcribe>` with `--transcribe`, which fails with an error and exit 1 where it panicked; hidden `ask_llm dev transcriber-ready <TRANSCRIBER>`: exit 0, or why on stdout and exit 1.
+
 ---
 
 ## v2.1.x and earlier

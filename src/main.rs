@@ -4,6 +4,7 @@ use ask_llm::{
 	Client, Footage, Model, Pick, Watch,
 	config::{AppConfig, SettingsFlags},
 	providers::claude::accounts::Accounts,
+	transcribe,
 };
 use clap::{Parser, Subcommand, ValueEnum};
 
@@ -14,9 +15,12 @@ struct Cli {
 	dev: Option<Dev>,
 	#[clap(required_unless_present_any = ["transcribe", "watch"])]
 	question: Option<String>,
-	/// Transcribe an audio file locally instead of asking a question
+	/// Transcribe an audio file instead of asking a question
 	#[clap(short, long, value_name = "AUDIO")]
 	transcribe: Option<PathBuf>,
+	/// Who `--transcribe` hands the audio to
+	#[clap(long, requires = "transcribe", default_value = "whisper")]
+	transcriber: TranscriberArg,
 	/// Read a recording into timed lines: what is said, and what is shown
 	#[clap(short, long, value_name = "MEDIA", requires_all = ["footage", "pick", "frames"])]
 	watch: Option<PathBuf>,
@@ -54,6 +58,8 @@ enum DevCommand {
 	/// The device's Claude logins, `~/.claude/accounts`
 	#[command(subcommand)]
 	ClaudeAccount(ClaudeAccount),
+	/// Exits 0 when the transcriber would answer now; else prints why, one line, and exits 1
+	TranscriberReady { transcriber: TranscriberArg },
 }
 #[derive(Debug, Subcommand)]
 enum ClaudeAccount {
@@ -80,11 +86,22 @@ enum ClaudeAccount {
 async fn main() -> miette::Result<()> {
 	let cli = Cli::parse();
 	// before `clientside!`, whose logs go to stdout, which these are read from
-	if let Some(Dev::Dev(DevCommand::ClaudeAccount(command))) = cli.dev {
-		return claude_account(command).await.map_err(|e| miette::miette!("{e:?}"));
+	match cli.dev {
+		Some(Dev::Dev(DevCommand::ClaudeAccount(command))) => return claude_account(command).await.map_err(|e| miette::miette!("{e:?}")),
+		Some(Dev::Dev(DevCommand::TranscriberReady { transcriber })) => {
+			let config = AppConfig::try_build(cli.settings).expect("Failed to build config");
+			if let Err(e) = transcribe::Model::from(transcriber).ready(&config).await {
+				println!("{e:#}");
+				std::process::exit(1);
+			}
+			return Ok(());
+		}
+		None => {}
 	}
 	if let Some(audio) = cli.transcribe {
-		println!("{}", ask_llm::transcribe(audio).await.unwrap());
+		let config = AppConfig::try_build(cli.settings).expect("Failed to build config");
+		let text = ask_llm::transcribe(audio, cli.transcriber.into(), &config).await.map_err(|e| miette::miette!("{e:#}"))?;
+		println!("{text}");
 		return Ok(());
 	}
 	v_utils::clientside!();
@@ -164,6 +181,20 @@ async fn claude_account(command: ClaudeAccount) -> eyre::Result<()> {
 enum FootageArg {
 	Screen,
 	Filmed,
+}
+#[derive(Clone, Copy, Debug, ValueEnum)]
+enum TranscriberArg {
+	Whisper,
+	#[value(name = "gpt-4o-transcribe")]
+	Gpt4oTranscribe,
+}
+impl From<TranscriberArg> for transcribe::Model {
+	fn from(arg: TranscriberArg) -> Self {
+		match arg {
+			TranscriberArg::Whisper => Self::Whisper,
+			TranscriberArg::Gpt4oTranscribe => Self::Gpt4oTranscribe,
+		}
+	}
 }
 #[derive(Clone, Copy, Debug, ValueEnum)]
 enum PickArg {
