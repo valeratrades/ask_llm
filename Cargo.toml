@@ -19,7 +19,7 @@ required-features = ["cli"]
 #,}}}
 
 [features]
-cli = ["dep:clap", "v_utils/cli"]
+cli = ["dep:clap", "v_utils/cli", "v_utils/xdg"]
 
 default = ["cli"]
 full = ["cli"]
