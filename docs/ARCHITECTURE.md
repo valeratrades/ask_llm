@@ -28,7 +28,7 @@ A refusal is an answer to `step`, with its usage; `ask` and `conversation` have 
         └ device login ─ plain ask ──────► claude -p   alone may refresh the login
                        └ step, images, stop sequences ► http on its access token, until that expires
  OpenAI ─────────────────────────────────► http    Responses
- Ollama ─────────────────────────────────► http    /api/chat
+ Ollama ─────────────────────────────────► http    /api/chat; on localhost, `ollama serve` started first when nothing listens
 ```
 genai's types stay out of the public API: it is pre-1.0.
 

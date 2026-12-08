@@ -272,7 +272,10 @@ impl Transport {
 			_ if source.is_connect() => Self::new_unreachable(
 				source,
 				match provider {
-					Provider::Ollama => "nothing is listening on the ollama port; start it with `ollama serve`".to_string(),
+					Provider::Ollama => format!(
+						"nothing listens on the ollama port, and `ollama serve` started here did not; is ollama installed? its output: {}",
+						crate::providers::ollama::log().display()
+					),
 					_ => "the machine may be offline; the request never left".to_string(),
 				},
 			),
