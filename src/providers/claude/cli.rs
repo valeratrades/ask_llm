@@ -58,9 +58,8 @@ pub(super) async fn call(account: &Path, source: &Source, request: &Request<'_>)
 	}
 	// an inherited token would outrank the account
 	cmd.env_remove("CLAUDE_CODE_OAUTH_TOKEN").env("CLAUDE_SECURESTORAGE_CONFIG_DIR", account);
-	if let Some(system) = system {
-		cmd.arg("--system-prompt").arg(system);
-	}
+	// with none, the CLI sends its own coding-agent prompt: thousands of tokens the question never asked for
+	cmd.arg("--system-prompt").arg(system.unwrap_or_default());
 	tracing::debug!(model = source.model, effort, prompt_len = prompt.len(), files = request.files.len(), "invoking the claude cli");
 	let mut child = cmd
 		.stdin(std::process::Stdio::piped())

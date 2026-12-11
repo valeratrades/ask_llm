@@ -196,6 +196,7 @@ Anthropic backend rewritten against the current API — the previous request sha
 - **Breaking**: `transcribe(audio, model, &config)`: `transcribe::Model::Whisper` is what `transcribe(audio)` was; `transcribe::Model::Gpt4oTranscribe` is OpenAI's, its failures the same `Failure`s a `Client` call's are (`Quota`, `Auth`, `Transport`, …). Hearing nothing is an error on both.
 - **New**: `transcribe::Model::ready`: whether a transcriber would answer now, by a real call on half a second of silence for OpenAI.
 - **New**: CLI `--transcriber <whisper|gpt-4o-transcribe>` with `--transcribe`, which fails with an error and exit 1 where it panicked; hidden `ask_llm dev transcriber-ready <TRANSCRIBER>`: exit 0, or why on stdout and exit 1.
+- **Fixed**: the `claude` CLI backend always passes `--system-prompt` (empty when the conversation has none), so the CLI's own coding-agent prompt (~2.4k tokens) is no longer sent with every call.
 
 ---
 
