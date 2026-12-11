@@ -7,7 +7,16 @@ description = "make a request to whatever llm is the best these days, without ha
 documentation = "https://github.com/valeratrades/ask_llm/tree/master/README.md"
 repository = "https://github.com/valeratrades/ask_llm"
 edition = "2024"
-include = ["src/**/*", "LICENSE", "README.md", "CHANGELOG.md", ".cargo/*", "build.rs"]
+include = [
+    "/src/**/*",
+    "/LICENSE",
+    "/README.md",
+    "/CHANGELOG.md",
+    "/.cargo/config.toml",
+    "/.cargo/clippy.toml",
+    "/.cargo/rust-toolchain.toml",
+    "/build.rs",
+]
 
 [package.metadata.docs.rs]
 cargo-args = ["-Zunstable-options", "-Zrustdoc-scrape-examples"]
