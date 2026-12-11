@@ -197,6 +197,7 @@ Anthropic backend rewritten against the current API — the previous request sha
 - **New**: `transcribe::Model::ready`: whether a transcriber would answer now, by a real call on half a second of silence for OpenAI.
 - **New**: CLI `--transcriber <whisper|gpt-4o-transcribe>` with `--transcribe`, which fails with an error and exit 1 where it panicked; hidden `ask_llm dev transcriber-ready <TRANSCRIBER>`: exit 0, or why on stdout and exit 1.
 - **Fixed**: the `claude` CLI backend always passes `--system-prompt` (empty when the conversation has none), so the CLI's own coding-agent prompt (~2.4k tokens) is no longer sent with every call.
+- **Fixed**: `Cli::Exit`'s `stderr` carries the last line the CLI printed to stdout, where stream-json reports its own failure; it used to be empty on exactly those exits (and so never read as a spent limit).
 
 ---
 

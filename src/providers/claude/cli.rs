@@ -82,7 +82,16 @@ pub(super) async fn call(account: &Path, source: &Source, request: &Request<'_>)
 	);
 	let output = output.map_err(|source| Cli::new_exit("not awaited".to_string(), source.to_string()))?;
 	if !output.status.success() {
-		return Err(Cli::new_exit(output.status.to_string(), String::from_utf8_lossy(&output.stderr).into_owned()).into());
+		// in stream-json the CLI reports its own failure as the last envelope on stdout
+		let said = [
+			String::from_utf8_lossy(&output.stderr).trim(),
+			String::from_utf8_lossy(&output.stdout).lines().last().unwrap_or_default().trim(),
+		]
+		.into_iter()
+		.filter(|s| !s.is_empty())
+		.collect::<Vec<_>>()
+		.join("\n");
+		return Err(Cli::new_exit(output.status.to_string(), said).into());
 	}
 
 	written.map_err(|source| Cli::new_exit(output.status.to_string(), format!("writing the message to its stdin: {source}")))?;

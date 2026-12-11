@@ -297,7 +297,11 @@ pub enum Cli {
 	#[leaf]
 	#[error("`claude` exited with {status}: {stderr}")]
 	#[diagnostic(code(ask_llm::cli::exit), help("run the same prompt through `claude -p` by hand to see the CLI's own diagnosis"))]
-	Exit { status: String, stderr: String },
+	Exit {
+		status: String,
+		/// stderr, then stdout's last line
+		stderr: String,
+	},
 	#[leaf]
 	#[error("`claude` reported a failure ({subtype}): {message}")]
 	#[diagnostic(code(ask_llm::cli::failed), help("the CLI reached Anthropic and was refused; check `claude /status` for the subscription"))]
