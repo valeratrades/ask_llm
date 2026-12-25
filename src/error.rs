@@ -31,7 +31,7 @@ pub enum Error {
 }
 
 #[derive(Debug, miette::Diagnostic, thiserror::Error)]
-#[error("no model on the path answered ({} tried)", attempts.len())]
+#[error("no model on the path answered: {}", attempts.iter().map(|a| format!("{a}: {}", a.failure)).collect::<Vec<_>>().join("; "))]
 pub struct Exhausted {
 	#[related]
 	pub attempts: Vec<Attempt>,
